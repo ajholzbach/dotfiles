@@ -5,42 +5,37 @@ Install / rebuild / add packages: see docs/tools.md in the repo.
 
 import os
 import shutil
+import subprocess
 import sys
 
 $XDG_CONFIG_HOME = ${...}.get('XDG_CONFIG_HOME', f'{$HOME}/.config')
+# The managed configs stay in ~/.config even when XDG_CONFIG_HOME is custom
 $STARSHIP_CONFIG = ${...}.get('STARSHIP_CONFIG', f'{$HOME}/.config/starship.toml')
 $BAT_CONFIG_PATH = ${...}.get('BAT_CONFIG_PATH', f'{$HOME}/.config/bat/config')
+# macOS tar adds ._ AppleDouble files to archives unless COPYFILE_DISABLE is set
+$COPYFILE_DISABLE = ${...}.get('COPYFILE_DISABLE', '1')
+# fzf fails on every call when this file is missing
+if 'FZF_DEFAULT_OPTS_FILE' not in ${...} and os.path.isfile(f'{$HOME}/.config/fzf/fzfrc'):
+    $FZF_DEFAULT_OPTS_FILE = f'{$HOME}/.config/fzf/fzfrc'
 
 # local-env.sh is an untracked file for per-machine values, and xonsh reads the Bash version
 if os.path.isfile(f'{$HOME}/.config/local-env.sh'):
     source-bash @(f'{$HOME}/.config/local-env.sh')
 
-for _user_bin in (f'{$HOME}/bin', f'{$HOME}/.local/bin'):
-    if os.path.isdir(_user_bin) and _user_bin not in $PATH:
-        $PATH.insert(0, _user_bin)
-del _user_bin
+# Each add puts its entry first, and an entry that is already on PATH keeps its place
+for _bin in ('/usr/local/bin', f'{$HOME}/bin', f'{$HOME}/.local/bin'):
+    if os.path.isdir(_bin):
+        $PATH.add(_bin, front=True)
+del _bin
 
-if sys.platform != 'win32' and '/usr/local/bin' not in $PATH:
-    $PATH.insert(0, '/usr/local/bin')
-
-
-def _add_homebrew_to_path():
-    for brew_bin in (
-        '/opt/homebrew/bin/brew',
-        '/usr/local/bin/brew',
-        '/home/linuxbrew/.linuxbrew/bin/brew',
-    ):
-        if os.path.isfile(brew_bin) and os.access(brew_bin, os.X_OK):
-            prefix = os.path.dirname(os.path.dirname(brew_bin))
-            for p in (f'{prefix}/bin', f'{prefix}/sbin'):
-                if p not in $PATH:
-                    $PATH.insert(0, p)
-            $HOMEBREW_DOWNLOAD_CONCURRENCY = ${...}.get('HOMEBREW_DOWNLOAD_CONCURRENCY', 'auto')
-            return
-
-
-_add_homebrew_to_path()
-del _add_homebrew_to_path
+for _brew_prefix in ('/opt/homebrew', '/usr/local', '/home/linuxbrew/.linuxbrew'):
+    if os.access(f'{_brew_prefix}/bin/brew', os.X_OK):
+        $HOMEBREW_PREFIX = _brew_prefix
+        $HOMEBREW_DOWNLOAD_CONCURRENCY = ${...}.get('HOMEBREW_DOWNLOAD_CONCURRENCY', 'auto')
+        $PATH.add(f'{_brew_prefix}/sbin', front=True)
+        $PATH.add(f'{_brew_prefix}/bin', front=True)
+        break
+del _brew_prefix
 
 $XONSH_HISTORY_BACKEND = 'sqlite'
 $ENABLE_ASYNC_PROMPT = True
@@ -82,13 +77,74 @@ $XONSH_STYLE_OVERRIDES = {
     'Token.PTK.Scrollbar.Button': 'bg:#585b70',
 }
 
+
+def _source_init(tool, *args, start=None, rc=__file__):
+    """Run the script that `tool *args` prints, from a cache file.
+
+    Tool init commands are slow, and they print the same script each time.
+    START caches the script from that text on, for a script whose first lines depend on the environment.
+    Return whether the script from START ran.
+    """
+    from xonsh.codecache import run_script_with_cache
+
+    binary = shutil.which(tool)
+    if binary is None:
+        return False
+    cache_dir = os.path.join(${...}.get('XDG_CACHE_HOME', f'{$HOME}/.cache'), 'xonsh')
+    cache = os.path.join(cache_dir, f'{tool}-init.xsh')
+    real = os.path.realpath(binary)
+    key = ' '.join(['#', real, str(os.stat(real).st_mtime_ns), str(os.stat(rc).st_mtime_ns), *args])
+    try:
+        with open(cache) as f:
+            fresh = f.readline() == f'{key}\n'
+    except OSError:
+        fresh = False
+    if not fresh:
+        result = subprocess.run([binary, *args], capture_output=True, text=True,
+                                env=__xonsh__.env.detype())
+        script = result.stdout
+        if result.returncode != 0 or not script.strip():
+            return False
+        if start is not None:
+            index = script.find(start)
+            # A script without START has a format that this function does not know
+            if index < 0:
+                execx(script)
+                return False
+            script = script[index:]
+        temp = f'{cache}.{os.getpid()}'
+        try:
+            os.makedirs(cache_dir, exist_ok=True)
+            with open(temp, 'w') as f:
+                f.write(f'{key}\n{script}')
+            # A shell that starts during the write must never read a partial cache
+            os.replace(temp, cache)
+        except OSError:
+            if os.path.exists(temp):
+                os.remove(temp)
+            execx(script)
+            return True
+    # Unlike source, this keeps the compiled script in the xonsh script cache
+    error = run_script_with_cache(cache, __xonsh__.execer, globals())[1]
+    if error is not None:
+        raise error
+    return True
+
+
 if $XONSH_INTERACTIVE:
     $AUTO_CD = True
     $UPDATE_OS_ENVIRON = True
 
-    # xonsh init resets the Color.* tokens to its defaults
-    from xonsh.events import events
+    # These match how Fish searches and saves history
+    $XONSH_HISTORY_MATCH_ANYWHERE = True
+    $HISTCONTROL = 'ignoredups,ignorespace'
+    if shutil.which('fish'):
+        # Each completion starts fish, and the thread keeps typing responsive while it runs
+        $COMPLETION_IN_THREAD = True
+        # Without the xontrib, the bash completer stays in use
+        xontrib load -s fish_completer
 
+    # The style_name setter builds the LS_COLORS tokens from the theme before the overrides apply
     @events.on_post_init
     def _reapply_style_overrides(**kw):
         try:
@@ -104,20 +160,40 @@ if $XONSH_INTERACTIVE:
         for code, xc in __xonsh__.env.get('LS_COLORS', {}).items():
             file_color_tokens[code] = color_token_by_name(xc, styler.styles)
 
-    if shutil.which('starship'):
-        execx($(starship init xonsh))
+    # mise can provide starship and zoxide
+    # The lines before START set PATH for this environment, and mise_hook sets it again
+    if _source_init('mise', 'activate', 'xonsh', start='from xonsh.built_ins import XSH\n\ndef _mise('):
+        mise_hook()
 
-    if shutil.which('mise'):
-        execx($(mise activate xonsh))
+    _starship = shutil.which('starship')
+    if _starship is not None:
+        import uuid
 
-    if sys.platform == 'darwin':
-        _orb_bin = f'{$HOME}/.orbstack/bin'
-        if os.path.isdir(_orb_bin) and _orb_bin not in $PATH:
-            $PATH.append(_orb_bin)
-        del _orb_bin
+        $STARSHIP_SHELL = 'xonsh'
+        $STARSHIP_SESSION_KEY = uuid.uuid4().hex
 
-    if shutil.which('zoxide'):
-        execx($(zoxide init xonsh --cmd cd))
+        # starship init runs starship twice per prompt with $(), which is slower and puts starship in the title
+        # starship.toml has no right_format, so the right prompt stays empty
+        def _starship_prompt(starship=_starship):
+            last = __xonsh__.history[-1] if __xonsh__.history else None
+            jobs = sum(1 for job in __xonsh__.all_jobs.values()
+                       if job['obj'] and job['obj'].poll() is None)
+            duration = round((last.ts[1] - last.ts[0]) * 1000) if last else 0
+            return subprocess.run(
+                [starship, 'prompt', f'--status={last.rtn if last else 0}',
+                 f'--jobs={jobs}', f'--cmd-duration={duration}'],
+                capture_output=True, text=True, env=__xonsh__.env.detype(),
+            ).stdout
+
+        $PROMPT = _starship_prompt
+    del _starship
+
+    if sys.platform == 'darwin' and os.path.isdir(f'{$HOME}/.orbstack/bin'):
+        $PATH.add(f'{$HOME}/.orbstack/bin')
+
+    _source_init('zoxide', 'init', 'xonsh', '--cmd', 'cd')
 
     if shutil.which('bat'):
         aliases['cat'] = ['bat', '--paging=never', '--style=plain', '--color=auto']
+
+del _source_init

@@ -1,6 +1,13 @@
 {{- $tools := false -}}
 {{- if ne .chezmoi.os "windows" -}}
-{{-   $tools = promptBoolOnce . "tools" "tools" false -}}
+{{-   $tools = true -}}
+{{-   if hasKey . "tools" -}}
+{{-     $tools = .tools -}}
+{{-   end -}}
+{{- /* Without a --promptBool value, promptBool asks on the TTY */ -}}
+{{-   if .chezmoi.args | join " " | regexMatch `--promptBool[= ]([^ ]*,)?tools=` -}}
+{{-     $tools = promptBool "tools" true -}}
+{{-   end -}}
 {{- end -}}
 {{- $data := dict "tools" $tools -}}
 {{- /* Keep machine-local data when chezmoi init regenerates this file */ -}}

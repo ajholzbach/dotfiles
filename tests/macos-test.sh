@@ -29,7 +29,7 @@ printf '%s\n' '# >>> other tool >>>' 'export OTHER_TOOL=1' '# <<< other tool <<<
 cp -p "$HOME/.bashrc" "$HOME/.bash_profile" "$LOGS/original/"
 
 echo '== first apply'
-run_logged apply1 chezmoi init --apply --promptBool tools=true
+run_logged apply1 chezmoi init --apply
 check 'first apply succeeds' test "$?" -eq 0
 # The other checks mean nothing without a first apply
 [ "$TEST_FAIL" -eq 0 ] || exit 1

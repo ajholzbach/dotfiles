@@ -90,18 +90,25 @@ else
     fail "Windows prompted or enabled the tools install"
 fi
 
-if init_config "$fixture/saved.toml" --override-data '{"tools":true}' &&
-        [ "$(config_value "$fixture/saved.toml" '{{ .tools }}')" = true ]; then
+if init_config "$fixture/default.toml" &&
+        [ "$(config_value "$fixture/default.toml" '{{ .tools }}')" = true ]; then
+    ok "chezmoi init enables the tools install by default"
+else
+    fail "chezmoi init did not enable the tools install by default"
+fi
+
+if init_config "$fixture/saved.toml" --override-data '{"tools":false}' &&
+        [ "$(config_value "$fixture/saved.toml" '{{ .tools }}')" = false ]; then
     ok "chezmoi init keeps a saved tools answer without prompting"
 else
     fail "chezmoi init lost or prompted for a saved tools answer"
 fi
 
-if init_config "$fixture/flag.toml" --promptBool "$PROMPT=true" &&
-        [ "$(config_value "$fixture/flag.toml" '{{ .tools }}')" = true ]; then
-    ok "--promptBool $PROMPT=true enables the tools install"
+if init_config "$fixture/flag.toml" --override-data '{"tools":true}' --promptBool "$PROMPT=false" &&
+        [ "$(config_value "$fixture/flag.toml" '{{ .tools }}')" = false ]; then
+    ok "--promptBool $PROMPT=false replaces a saved tools answer"
 else
-    fail "--promptBool $PROMPT=true did not enable the tools install"
+    fail "--promptBool $PROMPT=false did not replace a saved tools answer"
 fi
 
 kube_data='{"tools":false,"kube":{"starshipContexts":"context_alias = \"$rest\"","nested":{"key":"value"}}}'
@@ -187,9 +194,8 @@ if [ -n "$codename" ]; then
         sudo tee "$ppa_source" >/dev/null
 fi
 
-log "Installing the dotfiles with recommended tools..."
-if ! apply_output="$(chezmoi --use-builtin-git=true init --apply \
-        --promptBool "$PROMPT=true" file:///dotfiles 2>&1)"; then
+log "Installing the dotfiles with the default recommended tools..."
+if ! apply_output="$(chezmoi --use-builtin-git=true init --apply file:///dotfiles 2>&1 < /dev/null)"; then
     echo "$apply_output"
     fail "chezmoi init --apply with tools failed"
     print_summary_and_exit

@@ -11,7 +11,7 @@ Shell and tool configurations managed with [chezmoi](https://www.chezmoi.io/).
 Dotfiles and the [recommended tools](docs/tools.md), on Linux or macOS:
 
 ```sh
-sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply --promptBool tools=true ajholzbach
+sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply ajholzbach
 ```
 
 See [docs/install.md](docs/install.md) for the dotfiles-only install, Windows, and other install options.

@@ -180,7 +180,7 @@ else
     ok "Bootstrap regression PATH excludes the freshly installed chezmoi"
 fi
 if ! apply_output="$(env PATH="$system_path" "$chezmoi_executable" \
-        --use-builtin-git=true init --apply --promptDefaults file:///dotfiles 2>&1)"; then
+        --use-builtin-git=true init --apply --promptBool tools=false file:///dotfiles 2>&1)"; then
     echo "$apply_output"
     fail "chezmoi init --apply failed"
     print_summary_and_exit
@@ -213,8 +213,8 @@ for path in .bashrc .profile .zprofile .config/git/ignore .codex/AGENTS.md; do
 done
 
 assert_equal false "$(chezmoi execute-template '{{ .tools }}')" \
-    "Default init installs only the dotfiles" \
-    "Default init enabled the tools install"
+    "--promptBool tools=false installs only the dotfiles" \
+    "--promptBool tools=false enabled the tools install"
 
 font_files="$(chezmoi managed --include=files --path-style=relative | grep '^\.local/share/fonts/' || true)"
 every_font() {
@@ -413,6 +413,9 @@ else
             end'
 
     check "Xonsh configuration starts" xonsh -i -c exit
+    check "Xonsh renders the Starship prompt" xonsh -i -c 'assert $PROMPT.__name__ == "_starship_prompt" and $PROMPT().strip(); exit'
+    check "Xonsh completes command arguments with Fish" \
+        xonsh -i -c 'from xonsh.completer import Completer; assert "fish" in __xonsh__.completers; assert "checkout " in {str(c) for c in Completer().complete_line("git chec")[0]}; exit'
     check "Xonsh uses the fixed managed Starship and bat config paths" \
         xonsh -i -c 'assert $STARSHIP_CONFIG == f"{$HOME}/.config/starship.toml"; assert len($BAT_CONFIG_PATH) == 1 and $BAT_CONFIG_PATH[0] == f"{$HOME}/.config/bat/config"; exit'
     check "bat loads its managed configuration and vendored theme" bat "$HOME/.bashrc"
@@ -426,7 +429,7 @@ else
         '  "activate bash") echo "export DOTFILES_MISE_MOCK=1" ;;' \
         '  "activate zsh") printf "%s\n" "export MISE_SHELL=zsh" "export DOTFILES_MISE_MOCK=1" ;;' \
         '  "activate fish") printf "%s\n" "set -gx MISE_SHELL fish" "set -gx DOTFILES_MISE_MOCK 1" ;;' \
-        "  \"activate xonsh\") echo \"\\\$DOTFILES_MISE_MOCK = '1'\" ;;" \
+        '  "activate xonsh") printf "%s\n" "from xonsh.built_ins import XSH" "" "def _mise(args): pass" "def mise_hook(**kwargs): XSH.env[\"DOTFILES_MISE_MOCK\"] = \"1\"" ;;' \
         '  "completion zsh") echo '\''_mise() { print -r -- mise-mock-word; }; if [ "$funcstack[1]" = _mise ]; then _mise "$@"; else compdef _mise mise; fi'\'' ;;' \
         '  "completion fish") echo "complete -c mise -f -a mise-mock-word" ;;' \
         '  *) exit 2 ;;' \
@@ -439,9 +442,12 @@ else
             env "$mise_path" xonsh -i -c 'assert $DOTFILES_MISE_MOCK == "1"; exit'
     }
     check "Optional mise activation works in Bash, Zsh, Fish, and Xonsh" mise_activates_in_every_shell
-    check "Zsh and Fish cache the mise activate script from the MISE_SHELL line" \
+    check "Zsh, Fish, and Xonsh cache the mise activate script from its first fixed line" \
         eval '[ "$(sed -n 2p "$HOME/.cache/zsh/mise-init.zsh")" = "export MISE_SHELL=zsh" ] &&
-            [ "$(sed -n 2p "$HOME/.local/share/fish/mise-init.fish")" = "set -gx MISE_SHELL fish" ]'
+            [ "$(sed -n 2p "$HOME/.local/share/fish/mise-init.fish")" = "set -gx MISE_SHELL fish" ] &&
+            [ "$(sed -n 2p "$HOME/.cache/xonsh/mise-init.xsh")" = "from xonsh.built_ins import XSH" ]'
+    check "Xonsh runs mise_hook from the cached mise script" \
+        env "PATH=$mock_dir:$PATH" xonsh -i -c 'assert $DOTFILES_MISE_MOCK == "1"; exit'
     # Calling _mise directly runs the completion function that mise prints, exactly once
     assert_equal mise-mock-word \
         "$(PATH="$mock_dir:$PATH" zsh -ic '[[ $_comps[mise] = _mise ]] && _mise' 2>/dev/null)" \
@@ -451,10 +457,11 @@ else
         "$(PATH="$mock_dir:$PATH" fish -ic 'complete -C "mise "' 2>/dev/null)" \
         "Fish loads the mise completions from mise" \
         "Fish did not load the mise completions from mise"
-    # Zsh and Fish each started twice with this mise, and only the first start may run it
-    check "Zsh and Fish run mise activate once, then read the init cache" \
+    # Zsh, Fish, and Xonsh each started twice with this mise, and only the first start may run it
+    check "Zsh, Fish, and Xonsh run mise activate once, then read the init cache" \
         eval '[ "$(grep -c "^activate zsh" "$mock_dir/calls")" -eq 1 ] &&
-            [ "$(grep -c "^activate fish" "$mock_dir/calls")" -eq 1 ]'
+            [ "$(grep -c "^activate fish" "$mock_dir/calls")" -eq 1 ] &&
+            [ "$(grep -c "^activate xonsh" "$mock_dir/calls")" -eq 1 ]'
     rm -rf "$mock_dir"
 
     check "Vim configuration loads" vim -Nu "$HOME/.vimrc" -n -es '+qall'

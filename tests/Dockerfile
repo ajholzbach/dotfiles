@@ -30,7 +30,8 @@ WORKDIR /home/testuser
 # Install ptk and the catppuccin theme before the cache-bust layer, which changes on each run
 RUN python3 -m pip install --user --break-system-packages \
     'xonsh[ptk]' \
-    'catppuccin[pygments]'
+    'catppuccin[pygments]' \
+    'xontrib-fish-completer'
 
 ARG CHEZMOI_INSTALLER_CACHE_BUST=manual-build
 RUN test -n "$CHEZMOI_INSTALLER_CACHE_BUST" && \

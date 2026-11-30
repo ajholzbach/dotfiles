@@ -8,13 +8,13 @@ The one-line install puts the chezmoi binary in `~/.local/bin`, initializes this
 
 ```sh
 # Dotfiles and recommended tools
-sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply --promptBool tools=true ajholzbach
+sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply ajholzbach
 
 # Dotfiles only
-sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply --promptDefaults ajholzbach
+sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply --promptBool tools=false ajholzbach
 ```
 
-Without either flag, chezmoi asks once and saves the answer in `~/.config/chezmoi/chezmoi.toml`.
+chezmoi saves the choice in `~/.config/chezmoi/chezmoi.toml`, and a later `chezmoi init` keeps it.
 
 Both installs add MesloLGS Nerd Font. On macOS, the tools install uses the Homebrew cask `font-meslo-lg-nerd-font`. Otherwise the font goes to `~/Library/Fonts` on macOS and to `~/.local/share/fonts` on Linux.
 
@@ -38,7 +38,7 @@ chezmoi init --apply ajholzbach
 chezmoi clones this repository over HTTPS, so a push needs a GitHub token. On a device that pushes to GitHub over SSH, add `--ssh` to the `init` command:
 
 ```sh
-sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply --ssh --promptBool tools=true ajholzbach
+sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply --ssh ajholzbach
 ```
 
 To make an existing install fetch and push over SSH, set the URL of the `origin` remote:
@@ -50,10 +50,10 @@ chezmoi git -- remote set-url origin git@github.com:ajholzbach/dotfiles.git
 ## Change the install type
 
 ```sh
-chezmoi init --apply --prompt --promptBool tools=true
+chezmoi init --apply --promptBool tools=false
 ```
 
-Use `=false` to go back to dotfiles only. Installed tools stay installed.
+Use `=true` to add the tools. Going back to dotfiles only leaves installed tools in place.
 
 `chezmoi init` rewrites `~/.config/chezmoi/chezmoi.toml`. Only the `tools` answer and the `kube` data carry over.
 

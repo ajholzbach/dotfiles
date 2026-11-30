@@ -49,3 +49,5 @@ Xonsh is optional. Install its managed Python environment with:
 uv tool install --managed-python 'xonsh[full]' \
   --with-requirements ~/.config/xonsh/tool-requirements.txt
 ```
+
+Add `--reinstall` to rebuild it after editing `tool-requirements.txt`. With Fish installed, Xonsh gets its completions from Fish.
