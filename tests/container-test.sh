@@ -385,6 +385,15 @@ else
             [[ "$(ll fixture)" == "-l $eza_flags fixture" ]] &&
             [[ "$(la fixture)" == "-a $eza_flags fixture" ]] &&
             [[ "$(lt fixture)" == "-aT $eza_flags fixture" ]]'
+    # shellcheck disable=SC2016 # Expanded by Xonsh
+    check "Xonsh aliases select eza" \
+        env PATH="$mock_dir:$PATH" xonsh -i -c '
+flags = "--group-directories-first --icons=auto"
+assert $(ls fixture).strip() == f"{flags} fixture"
+assert $(ll fixture).strip() == f"-l {flags} fixture"
+assert $(la fixture).strip() == f"-a {flags} fixture"
+assert $(lt fixture).strip() == f"-aT {flags} fixture"
+exit'
     # shellcheck disable=SC2016 # Expanded by Fish
     check "Fish utility functions select eza, resume wget, archive files, and sort memory" \
         env PATH="$mock_dir:$PATH" fish -c '

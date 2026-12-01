@@ -196,4 +196,10 @@ if $XONSH_INTERACTIVE:
     if shutil.which('bat'):
         aliases['cat'] = ['bat', '--paging=never', '--style=plain', '--color=auto']
 
+    if shutil.which('eza'):
+        aliases['ls'] = ['eza', '--group-directories-first', '--icons=auto']
+        aliases['ll'] = ['eza', '-l', '--group-directories-first', '--icons=auto']
+        aliases['la'] = ['eza', '-a', '--group-directories-first', '--icons=auto']
+        aliases['lt'] = ['eza', '-aT', '--group-directories-first', '--icons=auto']
+
 del _source_init
