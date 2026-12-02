@@ -11,7 +11,7 @@ PROMPT=tools
 TOOL_TARGETS=(
     .chezmoiscripts/run_onchange_after_15-mise-bootstrap.sh.tmpl
     .chezmoiscripts/run_onchange_after_36-install-fisher.sh.tmpl
-    dot_config/mise/conf.d/10-dotfiles-tools.toml
+    dot_config/mise/conf.d/10-dotfiles-tools.toml.tmpl
 )
 MISE_CONFIG=.config/mise/conf.d/10-dotfiles-tools.toml
 
@@ -37,7 +37,7 @@ new_mock_dir() {
 renders() {
     local data="$1" target="$2" output
     # The mise config always renders, and .chezmoiignore decides whether chezmoi applies it
-    if [ "${target##*/}" = "${MISE_CONFIG##*/}" ]; then
+    if [ "${target##*/}" = "${MISE_CONFIG##*/}.tmpl" ]; then
         output="$(render_file "$data" .chezmoiignore)" || return 2
         ! grep -Fqx "$MISE_CONFIG" <<< "$output"
     else
@@ -66,6 +66,16 @@ for os in darwin linux windows; do
         done
     done
 done
+
+ppa_rendered() {
+    render_file "{\"chezmoi\":{\"osRelease\":{\"ubuntuCodename\":\"$1\"}}}" "${TOOL_TARGETS[2]}" |
+        grep -Fq 'ppa = "fish-shell/release-4"'
+}
+if ppa_rendered noble && ! ppa_rendered resolute; then
+    ok "Only Ubuntu releases with Fish 3 add the fish 4 PPA"
+else
+    fail "The fish 4 PPA does not follow the Ubuntu release"
+fi
 
 log "Checking the chezmoi config template..."
 config_template="$SOURCE/.chezmoi.toml.tmpl"

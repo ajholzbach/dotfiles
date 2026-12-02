@@ -1,11 +1,11 @@
 # Recommended tools
 
-The tools install adds the programs below. It installs [mise](https://mise.jdx.dev/) when it is missing, then runs [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) for the packages and tools in [`10-dotfiles-tools.toml`](../home/dot_config/mise/conf.d/10-dotfiles-tools.toml).
+The tools install adds the programs below. It installs [mise](https://mise.jdx.dev/) when it is missing, then runs [`mise bootstrap`](https://mise.jdx.dev/bootstrap.html) for the packages and tools in [`10-dotfiles-tools.toml`](../home/dot_config/mise/conf.d/10-dotfiles-tools.toml.tmpl).
 
 | System | Installer |
 | --- | --- |
 | macOS | Homebrew, installed first when it is missing. mise installs Antidote, bat, chezmoi, eza, Fish, fzf, gopls, Starship, and zoxide as Homebrew formulae, and MesloLGS Nerd Font as a cask. The setup then removes the chezmoi copy that the one-line install put in `~/.local/bin` |
-| Ubuntu | apt for Fish, Git, and zsh, with Fish from the [Fish 4 PPA](https://launchpad.net/~fish-shell/+archive/ubuntu/release-4). mise for bat, eza, fzf, Go, gopls, and zoxide |
+| Ubuntu | apt for Fish, Git, and zsh, with Fish from the [Fish 4 PPA](https://launchpad.net/~fish-shell/+archive/ubuntu/release-4) on Ubuntu 24.04 and older. mise for bat, eza, fzf, Go, gopls, and zoxide |
 | Debian | apt for Fish, Git, and zsh. mise for bat, eza, fzf, Go, gopls, and zoxide |
 | Arch, CachyOS, and other Arch-based systems | pacman for Fish, Git, and zsh. mise for bat, eza, fzf, Go, gopls, and zoxide |
 
@@ -13,7 +13,7 @@ mise skips the entries for package managers that the system does not have, and c
 
 After the packages, it installs Fisher and the plugins in [`fish_plugins`](../home/dot_config/fish/fish_plugins). Fisher keeps exactly the plugins in that file. To add a plugin, add it to the file in the chezmoi source and apply.
 
-On Linux, the setup uses `sudo` only to add the Fish PPA and to install missing packages. Fish 3 marks zoxide queries after `cd` as bad paths, so Ubuntu gets Fish 4 from the PPA. The setup runs again when the mise config changes. Run `mise upgrade` on Linux or `brew upgrade` on macOS to update the CLI tools.
+On Linux, the setup uses `sudo` only to add the Fish PPA and to install missing packages. Ubuntu 24.04 and older ship Fish 3, which marks zoxide queries after `cd` as bad paths. On these releases, mise adds the Fish 4 PPA. The setup runs again when the mise config changes. Run `mise upgrade` on Linux or `brew upgrade` on macOS to update the CLI tools.
 
 ## Tools
 

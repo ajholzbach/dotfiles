@@ -1,6 +1,6 @@
 {{- if and (index . "tools") (ne .chezmoi.os "windows") -}}
 {{ template "tools-script.sh" . }}
-# Run again when the tool config changes: {{ include "dot_config/mise/conf.d/10-dotfiles-tools.toml" | sha256sum }}
+# Run again when the tool config changes: {{ includeTemplate "dot_config/mise/conf.d/10-dotfiles-tools.toml.tmpl" . | sha256sum }}
 MISE_PATH="$HOME/.local/bin/mise"
 # An older mise ignores [bootstrap.apt.sources], which came in mise 2026.10.9
 MISE_MIN_VERSION=2026010009

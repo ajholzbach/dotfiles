@@ -71,7 +71,7 @@ Apply keeps the blocks that other tools add to `~/.bash_profile` between `# >>> 
 
 - `home/` contains the files applied to `$HOME`
 - `home/.chezmoiscripts/` contains setup and restore-point scripts
-- `home/dot_config/mise/conf.d/10-dotfiles-tools.toml` lists the recommended tools
+- `home/dot_config/mise/conf.d/10-dotfiles-tools.toml.tmpl` lists the recommended tools
 - `docs/` contains the install, tools, and uninstall guides
 - `tests/` contains the Docker test suites, which GitHub Actions runs on each push
 - `uninstall.sh` and `uninstall.ps1` restore the pre-install state

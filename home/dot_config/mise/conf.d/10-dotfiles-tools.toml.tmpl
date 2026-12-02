@@ -11,10 +11,13 @@ zoxide = { version = "latest", os = ["linux"] }
 go = { version = "latest", os = ["linux"] }
 "go:golang.org/x/tools/gopls" = { version = "latest", os = ["linux"] }
 
-# Fish 3 marks zoxide queries after cd as bad paths
-# mise adds this PPA only on Ubuntu and its derivatives
+{{- /* Later releases ship Fish 4, and their uutils install fails when mise rewrites this source */}}
+{{- if has (dig "osRelease" "ubuntuCodename" "" .chezmoi) (list "focal" "jammy" "noble") }}
+
+# These Ubuntu releases ship Fish 3, which marks zoxide queries after cd as bad paths
 [bootstrap.apt.sources]
 fish-shell-release-4 = { ppa = "fish-shell/release-4", fingerprint = "88421E703EDC7AF54967DED473C9FCC9E2BB48DA" }
+{{- end }}
 
 # brew list and brew upgrade skip casks that mise installs without Homebrew metadata
 [bootstrap.brew]
