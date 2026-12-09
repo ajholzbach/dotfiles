@@ -2,7 +2,7 @@
 
 ![Test](https://github.com/ajholzbach/dotfiles/actions/workflows/test.yml/badge.svg)
 
-Shell and tool configurations managed with [chezmoi](https://www.chezmoi.io/).
+These files set up shells and tools. [chezmoi](https://www.chezmoi.io/) applies them.
 
 ![Sample command line](assets/sample_command_line.png)
 
@@ -14,12 +14,12 @@ Dotfiles and the [recommended tools](docs/tools.md), on Linux or macOS:
 sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply ajholzbach
 ```
 
-See [docs/install.md](docs/install.md) for the dotfiles-only install, Windows, and other install options.
+See [docs/install.md](docs/install.md) for other install options, such as Windows or an install without the tools.
 
-## What this repository does
+## Features
 
 - Applies configuration for Bash, zsh, Fish, Xonsh, and PowerShell
-- Installs the latest stable [Starship](https://starship.rs/) when it is missing
+- Installs the latest stable [Starship](https://starship.rs/) if Starship is missing
 - Installs MesloLGS Nerd Font on Linux and macOS
 - Installs [Antidote](https://github.com/mattmc3/antidote) on Linux and macOS when zsh is present
 - On macOS, the tools install gets chezmoi, Starship, Antidote, and the font from Homebrew
@@ -32,9 +32,9 @@ See [docs/install.md](docs/install.md) for the dotfiles-only install, Windows, a
 This section lists the main changes. The files in [`home/`](home/) have the full configuration.
 
 - [Starship](https://starship.rs/) gives Bash, zsh, Fish, Xonsh, and PowerShell the same prompt.
-- zsh gets autosuggestions and syntax highlighting from [Antidote](https://github.com/mattmc3/antidote) plugins, plus cached completion and shared history.
+- zsh gets autosuggestions and syntax highlighting from [Antidote](https://github.com/mattmc3/antidote) plugins. It also caches completion and shares history.
 - Fish gets the Catppuccin Mocha theme, extra completions, and the [Fish plugins](#fish-plugins).
-- Shell startup is tuned for speed. Conda and NVM load on first use, zsh and Fish cache the Starship, zoxide, and fzf init scripts, and zsh caches its plugin bundle and completion dump.
+- Shells start fast. Conda and NVM load on first use. zsh and Fish cache the Starship, zoxide, and fzf init scripts. zsh also caches its plugin bundle and completion dump.
 - [mise](https://mise.jdx.dev/) activates in every shell.
 
 These tools integrate with Bash, zsh, Fish, and Xonsh, unless the table says otherwise:
@@ -43,12 +43,12 @@ These tools integrate with Bash, zsh, Fish, and Xonsh, unless the table says oth
 | --- | --- |
 | [zoxide](https://github.com/ajeetdsouza/zoxide) | `cd` jumps to frequent directories. In Bash and zsh, `cdo` runs the built-in `cd`. |
 | [bat](https://github.com/sharkdp/bat) | `cat` shows syntax highlighting. |
-| [eza](https://eza.rocks/) | `ls`, `ll`, `la`, and `lt` show icons and list directories first. zsh and Fish only. |
-| [fzf](https://github.com/junegunn/fzf) | Ctrl+R, Ctrl+T, and Alt+C search history, files, and directories. zsh and Fish only. |
+| [eza](https://eza.rocks/) | `ls`, `ll`, `la`, and `lt` show icons and list directories first. Not in Bash. |
+| [fzf](https://github.com/junegunn/fzf) | Ctrl+R, Ctrl+T, and Alt+C search history, files, and directories. Not in Bash or Xonsh. |
 
-Other programs, such as [Ghostty](https://ghostty.org/), [Zed](https://zed.dev/), tmux, Vim, zellij, btop, and Git, get small configuration changes, mostly the Catppuccin Mocha theme and MesloLGS Nerd Font.
+[Ghostty](https://ghostty.org/), [Zed](https://zed.dev/), [Tinycast](https://tinycast.dev/) on macOS, tmux, Vim, zellij, btop, and Git also get small configuration changes. For most of them, the changes set the Catppuccin Mocha theme and the MesloLGS Nerd Font.
 
-Each integration activates only when its program is installed.
+An integration stays off until you install its program.
 
 ## Fish plugins
 
@@ -75,6 +75,7 @@ Apply keeps the blocks that other tools add to `~/.bash_profile` between `# >>> 
 - `docs/` contains the install, tools, and uninstall guides
 - `tests/` contains the Docker test suites, which GitHub Actions runs on each push
 - `uninstall.sh` and `uninstall.ps1` restore the pre-install state
+- `.vale.ini` and `styles/` configure the prose lint in [Testing](tests/README.md#prose-lint)
 
 ## Docs
 

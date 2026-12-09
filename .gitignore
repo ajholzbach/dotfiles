@@ -14,3 +14,13 @@ home/dot_config/fish/generated_completions/*
 home/dot_config/fish/themes/*
 
 !home/dot_config/fish/themes/Catppuccin Mocha.theme
+
+# Vale downloads these packages with vale sync
+/styles/*
+!/styles/House/
+!/styles/ShellComments/
+!/styles/config/
+/styles/config/*
+!/styles/config/vocabularies/
+/styles/config/vocabularies/*
+!/styles/config/vocabularies/Dotfiles/

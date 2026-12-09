@@ -1,0 +1,9 @@
+# The lookbehind limits the match to full-line comments.
+extends: existence
+message: "Write '%s' in full."
+level: error
+scope: raw
+nonword: true
+ignorecase: true
+tokens:
+  - '(?<=^[ \t]*#(?!!)[^\n]*)\b(?:[a-z]+n''t|[a-z]+''(?:re|ll|ve|d|m)|(?:it|that|there|here|what|who|where|let)''s)\b'

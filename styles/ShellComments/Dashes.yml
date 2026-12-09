@@ -1,0 +1,7 @@
+extends: existence
+message: "Use a period, a comma, or parentheses instead of a dash."
+level: error
+scope: raw
+nonword: true
+tokens:
+  - '(?<=^[ \t]*#(?!!)[^\n]*)(?:\x{2013}|\x{2014}|\s--?\s)'

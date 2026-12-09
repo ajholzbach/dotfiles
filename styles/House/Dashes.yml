@@ -1,0 +1,6 @@
+extends: existence
+message: "Use a period, a comma, or parentheses instead of a dash."
+level: error
+nonword: true
+tokens:
+  - '\s-\s'

@@ -1,0 +1,7 @@
+extends: existence
+message: "Do not use bold text."
+level: error
+nonword: true
+scope: raw
+tokens:
+  - '\*\*[^*\s][^*]*\*\*'

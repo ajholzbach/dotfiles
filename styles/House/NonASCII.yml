@@ -1,0 +1,6 @@
+extends: existence
+message: "Use ASCII instead of '%s'."
+level: error
+nonword: true
+tokens:
+  - '[^\x00-\x7F\x{2013}\x{2014}]'

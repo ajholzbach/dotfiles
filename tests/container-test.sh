@@ -215,6 +215,7 @@ done
 assert_equal false "$(chezmoi execute-template '{{ .tools }}')" \
     "--promptBool tools=false installs only the dotfiles" \
     "--promptBool tools=false enabled the tools install"
+check "Linux skips the Tinycast settings" test ! -e "$HOME/.config/tinycast"
 
 font_files="$(chezmoi managed --include=files --path-style=relative | grep '^\.local/share/fonts/' || true)"
 every_font() {

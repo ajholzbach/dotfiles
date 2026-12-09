@@ -1,0 +1,12 @@
+autoloaded
+Catppuccin
+chezmoi
+[Dd]otfiles
+eza
+fzf
+Ghostty
+gopls
+Starship
+Tinycast
+Xonsh
+zellij

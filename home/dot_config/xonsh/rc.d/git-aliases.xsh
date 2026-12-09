@@ -1,4 +1,4 @@
-"""Git aliases, xonsh port of https://github.com/ajholzbach/fish-git."""
+"""Git aliases for Xonsh, ported from https://github.com/ajholzbach/fish-git."""
 
 aliases['g']    = ['git']
 aliases['ga']   = ['git', 'add']

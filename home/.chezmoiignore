@@ -1,6 +1,9 @@
 {{- if not (and (index . "tools") (ne .chezmoi.os "windows")) }}
 .config/mise/conf.d/10-dotfiles-tools.toml
 {{- end }}
+{{- if ne .chezmoi.os "darwin" }}
+.config/tinycast
+{{- end }}
 {{- if eq .chezmoi.os "windows" }}
 .chezmoiscripts/*.sh
 {{- else }}

@@ -1,0 +1,7 @@
+extends: existence
+message: "Use ASCII instead of '%s'."
+level: error
+scope: raw
+nonword: true
+tokens:
+  - '(?<=^[ \t]*#(?!!)[^\n]*)[^\x00-\x7F\x{2013}\x{2014}]'

@@ -2,9 +2,9 @@
 
 ## Linux and macOS
 
-The one-line install requires [curl](https://curl.se/download.html). [Git](https://git-scm.com/downloads) is also required when zsh is present and Antidote needs to be installed. The tools install adds Git on Linux.
+To use the one-line install, you need [curl](https://curl.se/download.html). If zsh is present and Antidote is missing, you also need [Git](https://git-scm.com/downloads). The tools install adds Git on Linux.
 
-The one-line install puts the chezmoi binary in `~/.local/bin`, initializes this repository, and applies it. Choose one:
+The one-line install puts the chezmoi binary in `~/.local/bin`. Then chezmoi clones this repository and applies it. Choose one:
 
 ```sh
 # Dotfiles and recommended tools
@@ -26,7 +26,7 @@ sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- in
 ~/.local/bin/chezmoi apply
 ```
 
-If installing with Homebrew is preferred:
+You can also use Homebrew:
 
 ```sh
 brew install chezmoi
@@ -35,7 +35,7 @@ chezmoi init --apply ajholzbach
 
 ## Clone over SSH
 
-chezmoi clones this repository over HTTPS, so a push needs a GitHub token. On a device that pushes to GitHub over SSH, add `--ssh` to the `init` command:
+chezmoi clones this repository over HTTPS. A push over HTTPS needs a GitHub token. On a device that pushes to GitHub over SSH, add `--ssh` to the `init` command:
 
 ```sh
 sh -c "$(curl --proto '=https' --tlsv1.2 -fsSL https://get.chezmoi.io/lb)" -- init --apply --ssh ajholzbach
@@ -53,9 +53,9 @@ chezmoi git -- remote set-url origin git@github.com:ajholzbach/dotfiles.git
 chezmoi init --apply --promptBool tools=false
 ```
 
-Use `=true` to add the tools. Going back to dotfiles only leaves installed tools in place.
+Use `=true` to add the tools. A change back to `tools=false` does not remove the installed tools.
 
-`chezmoi init` rewrites `~/.config/chezmoi/chezmoi.toml`. Only the `tools` answer and the `kube` data carry over.
+`chezmoi init` rewrites `~/.config/chezmoi/chezmoi.toml`. It keeps the `tools` answer and the `kube` data, and it drops all other values.
 
 ## Windows
 
@@ -67,4 +67,4 @@ $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + [IO.Path]
 chezmoi init --apply ajholzbach
 ```
 
-Windows gets the dotfiles only. The setup installs Starship through WinGet with Scoop as a fallback. It loads the shared PowerShell profile from PowerShell 7 and Windows PowerShell. Install [MesloLGS Nerd Font](https://www.nerdfonts.com/font-downloads) manually.
+Windows does not get the tools install. The setup installs Starship through WinGet with Scoop as a fallback. It loads the shared PowerShell profile from PowerShell 7 and Windows PowerShell. Install [MesloLGS Nerd Font](https://www.nerdfonts.com/font-downloads) manually.

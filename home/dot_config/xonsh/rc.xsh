@@ -18,7 +18,7 @@ $COPYFILE_DISABLE = ${...}.get('COPYFILE_DISABLE', '1')
 if 'FZF_DEFAULT_OPTS_FILE' not in ${...} and os.path.isfile(f'{$HOME}/.config/fzf/fzfrc'):
     $FZF_DEFAULT_OPTS_FILE = f'{$HOME}/.config/fzf/fzfrc'
 
-# local-env.sh is an untracked file for per-machine values, and xonsh reads the Bash version
+# local-env.sh is an untracked file for per-machine values, and Xonsh reads the Bash version
 if os.path.isfile(f'{$HOME}/.config/local-env.sh'):
     source-bash @(f'{$HOME}/.config/local-env.sh')
 
@@ -43,11 +43,11 @@ $XONSH_COLOR_STYLE = 'catppuccin-mocha'
 # PTK rounds the Catppuccin colors to 256 colors by default
 $PROMPT_TOOLKIT_COLOR_DEPTH = 'DEPTH_24_BIT'
 
-# The catppuccin-mocha style does not define these tokens
+# The Catppuccin Mocha style does not define these tokens
 $XONSH_STYLE_OVERRIDES = {
     'Token.Name.Builtin': '#89b4fa noitalic',
     'Token.Error': '#f38ba8 bold',
-    # xonsh builds the combined LS_COLORS tokens from these base tokens
+    # Xonsh builds the combined LS_COLORS tokens from these base tokens
     'Token.Color.BLACK':         '#45475a',
     'Token.Color.RED':           '#f38ba8',
     'Token.Color.GREEN':         '#a6e3a1',
@@ -107,7 +107,7 @@ def _source_init(tool, *args, start=None, rc=__file__):
             return False
         if start is not None:
             index = script.find(start)
-            # A script without START has a format that this function does not know
+            # Another version of the tool can print a script without START
             if index < 0:
                 execx(script)
                 return False
@@ -124,7 +124,7 @@ def _source_init(tool, *args, start=None, rc=__file__):
                 os.remove(temp)
             execx(script)
             return True
-    # Unlike source, this keeps the compiled script in the xonsh script cache
+    # Unlike source, this keeps the compiled script in the Xonsh script cache
     error = run_script_with_cache(cache, __xonsh__.execer, globals())[1]
     if error is not None:
         raise error
@@ -141,10 +141,10 @@ if $XONSH_INTERACTIVE:
     if shutil.which('fish'):
         # Each completion starts fish, and the thread keeps typing responsive while it runs
         $COMPLETION_IN_THREAD = True
-        # Without the xontrib, the bash completer stays in use
+        # Without this extension, Xonsh keeps the Bash completer
         xontrib load -s fish_completer
 
-    # The style_name setter builds the LS_COLORS tokens from the theme before the overrides apply
+    # The `style_name` setter builds the LS_COLORS tokens from the theme before the overrides apply
     @events.on_post_init
     def _reapply_style_overrides(**kw):
         try:
@@ -160,8 +160,8 @@ if $XONSH_INTERACTIVE:
         for code, xc in __xonsh__.env.get('LS_COLORS', {}).items():
             file_color_tokens[code] = color_token_by_name(xc, styler.styles)
 
-    # mise can provide starship and zoxide
-    # The lines before START set PATH for this environment, and mise_hook sets it again
+    # mise can provide Starship and zoxide
+    # The lines before START set PATH for this environment, and the mise hook sets it again
     if _source_init('mise', 'activate', 'xonsh', start='from xonsh.built_ins import XSH\n\ndef _mise('):
         mise_hook()
 
@@ -172,8 +172,8 @@ if $XONSH_INTERACTIVE:
         $STARSHIP_SHELL = 'xonsh'
         $STARSHIP_SESSION_KEY = uuid.uuid4().hex
 
-        # starship init runs starship twice per prompt with $(), which is slower and puts starship in the title
-        # starship.toml has no right_format, so the right prompt stays empty
+        # The init script from Starship runs Starship twice per prompt with $(), which is slower and puts Starship in the title
+        # The Starship config has no `right_format`
         def _starship_prompt(starship=_starship):
             last = __xonsh__.history[-1] if __xonsh__.history else None
             jobs = sum(1 for job in __xonsh__.all_jobs.values()

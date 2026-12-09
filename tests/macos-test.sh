@@ -50,6 +50,7 @@ done
 check 'Fisher installed every plugin' \
     sh -c "[ \"\$(fish -c 'fisher list' | sort)\" = \"\$(sort '$HOME/.config/fish/fish_plugins')\" ]"
 check '.bash_profile keeps the other block' grep -Fqx 'export OTHER_TOOL=1' "$HOME/.bash_profile"
+check 'Tinycast settings installed' test -s "$HOME/.config/tinycast/settings.json"
 check 'zsh interactive startup succeeds' zsh -ic exit
 antidote_home="$HOME/.local/share/antidote"
 check 'zsh loads Antidote plugins from Homebrew' test -s "$antidote_home/zsh_plugins.zsh"

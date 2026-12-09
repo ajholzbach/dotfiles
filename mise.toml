@@ -1,0 +1,6 @@
+[tools]
+vale = "3.29.0"
+
+[tasks.vale]
+description = "Lint documentation with Vale"
+run = "vale ."

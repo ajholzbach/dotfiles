@@ -1,8 +1,8 @@
-"""Conda integration that loads the slow `conda shell.xonsh hook` on the first `conda` call.
+"""Conda integration that loads the slow Xonsh hook from conda on the first `conda` call.
 
 Until then, condabin/ is on PATH, so `mamba` and the other binaries work.
-`mamba activate` fails. Use `conda activate`. The mamba 2.x xonsh hook only
-registers completers, and a subprocess cannot change the environment of the parent shell.
+`mamba activate` fails. Use `conda activate`. In mamba 2.x, the Xonsh hook
+adds completers and nothing else, and a subprocess cannot change the environment of the parent shell.
 """
 
 import os
@@ -38,7 +38,7 @@ def _conda_integration(root):
         '-h', '--help', '-V', '--version',
     }
 
-    # The hook has its own completer, but it imports conda, which is not in the xonsh environment
+    # The hook has its own completer, but it imports conda, which is not in the Xonsh environment
     def complete(prefix, line, start, end, ctx):
         args = line.split(' ')
         if args[0] != 'conda':
@@ -60,12 +60,12 @@ def _conda_integration(root):
         del aliases['conda']
         hook = subprocess.run([conda, 'shell.xonsh', 'hook'], capture_output=True, text=True).stdout
         lines = hook.rstrip().splitlines()
-        # The hook ends with conda activate when auto_activate_base is on, and that fails inside an alias
+        # The hook ends with conda activate when `auto_activate_base` is on, and that fails inside an alias
         if lines and lines[-1].lstrip().startswith('conda activate'):
             lines.pop()
         execx('\n'.join(lines))
         register_completer()
-        # conda is now the alias from the hook, or the condabin binary when the hook did not define it
+        # conda is now the alias from the hook, or the `condabin` executable when the hook did not define the alias
         return ![conda @(args)].returncode
 
     return register_completer, load_hook
