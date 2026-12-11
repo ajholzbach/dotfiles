@@ -2,14 +2,12 @@
 .DS_Store
 /temp/
 
-# Local env files may hold credentials
-home/**/*local-env.sh
-home/**/*local-env.fish
-home/**/*local-env.ps1
+# Local env files, shell history, and Fish universal variables may hold credentials
+home/**/*local-env*
+home/**/*_history
+home/**/*fish_variables
 
 # Generated Fish files
-home/dot_config/fish/fish_history
-home/dot_config/fish/fish_variables
 home/dot_config/fish/generated_completions/*
 home/dot_config/fish/themes/*
 

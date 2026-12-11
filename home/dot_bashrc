@@ -2,6 +2,8 @@ if [ -f "$HOME/.profile" ]; then
     source "$HOME/.profile"
 fi
 
+HISTCONTROL=ignoreboth
+
 case $- in
     *i*)
         if command -v mise >/dev/null 2>&1; then

@@ -1,3 +1,7 @@
+# Keep files that may hold credentials out of chezmoi add
+.config/local-env.*
+.config/fish/fish_variables
+**/*_history
 {{- if not (and (index . "tools") (ne .chezmoi.os "windows")) }}
 .config/mise/conf.d/10-dotfiles-tools.toml
 {{- end }}
