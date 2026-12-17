@@ -235,6 +235,9 @@ assert_nonempty_file "$HOME/.config/starship.toml" \
 assert_equal "$(cat "$HOME/.claude/rules/agent-instructions.md")" "$(cat "$HOME/.codex/AGENTS.md")" \
     "Claude Code and Codex receive the same agent instructions" \
     "Claude Code and Codex agent instructions differ"
+assert_equal "$(cat "$HOME/.claude/skills/git-conventions/SKILL.md")" "$(cat "$HOME/.agents/skills/git-conventions/SKILL.md")" \
+    "Claude Code and Codex receive the same git-conventions skill" \
+    "Claude Code and Codex git-conventions skills differ"
 assert_equal "${original_sha[.claude/CLAUDE.md]}" "$(sha "$HOME/.claude/CLAUDE.md")" \
     "Existing Claude CLAUDE.md is left unchanged" \
     "Existing Claude CLAUDE.md was changed"

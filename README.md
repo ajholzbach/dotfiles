@@ -24,7 +24,7 @@ See [docs/install.md](docs/install.md) for other install options, such as Window
 - Installs [Antidote](https://github.com/mattmc3/antidote) on Linux and macOS when zsh is present
 - On macOS, the tools install gets chezmoi, Starship, Antidote, and the font from Homebrew
 - Uses the [Catppuccin Mocha](https://catppuccin.com/palette/) theme wherever possible
-- Gives Claude Code and Codex the same agent instructions and installs RTK hooks when RTK is present
+- Gives Claude Code and Codex the same agent instructions and `git-conventions` skill, and installs RTK hooks when RTK is present
 - Creates a restore point before changing managed files
 
 ## Managed configuration
